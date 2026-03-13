@@ -4,6 +4,7 @@ from datetime import date, datetime
 from typing import Any
 
 import httpx
+import pytz
 
 from config import MESSENGER_URL
 from formatter import format_message
@@ -86,7 +87,9 @@ def run_daily_send() -> dict[str, Any]:
                 continue
 
             bullets = _select_top(stories, max_total=5)
-            message = format_message(bullets)
+            tz = pytz.timezone(user.get("timezone", "America/New_York"))
+            local_hour = datetime.now(pytz.UTC).astimezone(tz).hour
+            message = format_message(bullets, local_hour=local_hour)
             success, provider = send_via_messenger(phone, message)
 
             if success:

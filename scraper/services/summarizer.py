@@ -41,4 +41,7 @@ def summarize_story(title: str, summary: str | None = None, url: str = "") -> st
     text = (resp.choices[0].message.content or "").strip()
     if len(text) > 100:
         text = text[:97] + "..."
-    return text if text else title[:80]
+    bullet = text if text else title[:80]
+    if url:
+        bullet = f"{bullet} {url}"
+    return bullet

@@ -27,5 +27,33 @@ RSS_FEEDS = {
     "markets": [
         "https://finance.yahoo.com/news/rssindex",
     ],
+    "business": [
+        "https://finance.yahoo.com/news/rssindex",
+    ],
+    "technology": [
+        "https://feeds.arstechnica.com/arstechnica/index",
+        "https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml",
+    ],
+    "entertainment": [
+        "https://rss.nytimes.com/services/xml/rss/nyt/Arts.xml",
+    ],
+    "world_news": [
+        "https://rss.nytimes.com/services/xml/rss/nyt/World.xml",
+    ],
+    "health": [
+        "https://rss.nytimes.com/services/xml/rss/nyt/Health.xml",
+    ],
+    "food": [
+        "https://rss.nytimes.com/services/xml/rss/nyt/DiningandWine.xml",
+    ],
+    "arts": [
+        "https://rss.nytimes.com/services/xml/rss/nyt/Arts.xml",
+    ],
+    "environment": [
+        "https://rss.nytimes.com/services/xml/rss/nyt/Climate.xml",
+    ],
+    "lifestyle": [
+        "https://rss.nytimes.com/services/xml/rss/nyt/Fashion.xml",
+    ],
     "news": [],
 }

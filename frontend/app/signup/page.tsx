@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 const TOPICS = [
   { id: "sports", label: "Sports", icon: "🏆", desc: "Scores, trades, and highlights." },
@@ -38,17 +38,12 @@ const TIMEZONES = [
   "UTC",
 ];
 
-function normalizePhone(value: string): string {
-  const digits = value.replace(/\D/g, "");
-  if (digits.length === 10) return `+1${digits}`;
-  if (digits.length === 11 && digits[0] === "1") return `+${digits}`;
-  return value.startsWith("+") ? value : `+${digits}`;
-}
-
 export default function SignupPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const phone = searchParams.get("phone") || "";
+
   const [step, setStep] = useState(1);
-  const [phone, setPhone] = useState("");
   const [topics, setTopics] = useState<string[]>([]);
   const [selectedSports, setSelectedSports] = useState<string[]>([]);
   const [customTopic, setCustomTopic] = useState("");
@@ -56,6 +51,11 @@ export default function SignupPage() {
   const [timezone, setTimezone] = useState("America/New_York");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  if (!phone) {
+    router.push("/");
+    return null;
+  }
 
   const toggleTopic = (id: string) => {
     setTopics((prev) => {
@@ -65,17 +65,6 @@ export default function SignupPage() {
     });
   };
 
-  const handlePhoneSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const digits = phone.replace(/\D/g, "");
-    if (digits.length < 10) {
-      setError("Enter a valid 10-digit phone number");
-      return;
-    }
-    setError("");
-    setStep(2);
-  };
-
   const handleTopicsSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (topics.length === 0) {
@@ -83,7 +72,7 @@ export default function SignupPage() {
       return;
     }
     setError("");
-    setStep(3);
+    setStep(2);
   };
 
   const handleFinalSubmit = async (e: React.FormEvent) => {
@@ -96,7 +85,7 @@ export default function SignupPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          phone: normalizePhone(phone),
+          phone,
           topics,
           sports: selectedSports,
           custom_topic: customTopic.trim() || null,
@@ -123,26 +112,6 @@ export default function SignupPage() {
         <h1 className="text-2xl font-bold text-amber-900 mb-6">Sign up</h1>
 
         {step === 1 && (
-          <form onSubmit={handlePhoneSubmit} className="space-y-4">
-            <label className="block text-sm font-medium text-amber-900">Phone number</label>
-            <input
-              type="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="(555) 123-4567"
-              className="w-full px-4 py-2 border border-amber-300 rounded-lg focus:ring-2 focus:ring-yellow-400 focus:border-yellow-400"
-            />
-            {error && <p className="text-sm text-red-600">{error}</p>}
-            <button
-              type="submit"
-              className="w-full py-2 bg-yellow-400 text-amber-950 rounded-lg font-medium hover:bg-yellow-300"
-            >
-              Next
-            </button>
-          </form>
-        )}
-
-        {step === 2 && (
           <form onSubmit={handleTopicsSubmit} className="space-y-4">
             <div className="flex justify-between items-baseline">
               <label className="block text-sm font-medium text-amber-900">Topics</label>
@@ -217,25 +186,16 @@ export default function SignupPage() {
               />
             </div>
             {error && <p className="text-sm text-red-600">{error}</p>}
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setStep(1)}
-                className="py-2 px-4 border border-amber-300 rounded-lg text-amber-900"
-              >
-                Back
-              </button>
-              <button
-                type="submit"
-                className="flex-1 py-2 bg-yellow-400 text-amber-950 rounded-lg font-medium hover:bg-yellow-300"
-              >
-                Next
-              </button>
-            </div>
+            <button
+              type="submit"
+              className="w-full py-2 bg-yellow-400 text-amber-950 rounded-lg font-medium hover:bg-yellow-300"
+            >
+              Next
+            </button>
           </form>
         )}
 
-        {step === 3 && (
+        {step === 2 && (
           <form onSubmit={handleFinalSubmit} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-amber-900 mb-1">Delivery time</label>
@@ -264,7 +224,7 @@ export default function SignupPage() {
             <div className="flex gap-2">
               <button
                 type="button"
-                onClick={() => setStep(2)}
+                onClick={() => setStep(1)}
                 className="py-2 px-4 border border-amber-300 rounded-lg text-amber-900"
               >
                 Back

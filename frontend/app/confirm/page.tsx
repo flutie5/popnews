@@ -8,19 +8,34 @@ function formatTimeHM(hm: string): string {
   return `${h12}:${String(m).padStart(2, "0")} ${ampm}`;
 }
 
+function getDeliveryDay(hm: string, tzParam: string): string {
+  try {
+    const [h, m] = (hm || "07:00").split(":").map(Number);
+    const now = new Date();
+    const localNow = new Date(now.toLocaleString("en-US", { timeZone: tzParam }));
+    const nowMinutes = localNow.getHours() * 60 + localNow.getMinutes();
+    const targetMinutes = h * 60 + m;
+    return targetMinutes > nowMinutes ? "today" : "tomorrow";
+  } catch {
+    return "tomorrow";
+  }
+}
+
 export default function ConfirmPage({
   searchParams,
 }: {
   searchParams: { time?: string; tz?: string };
 }) {
   const time = formatTimeHM(searchParams.time || "07:00");
-  const tz = searchParams.tz?.replace(/_/g, " ") || "your timezone";
+  const rawTz = searchParams.tz || "America/New_York";
+  const tz = rawTz.replace(/_/g, " ");
+  const day = getDeliveryDay(searchParams.time || "07:00", rawTz);
 
   return (
     <main className="min-h-screen flex flex-col items-center justify-center p-6">
       <h1 className="text-2xl font-bold text-amber-900 mb-4">You&apos;re in!</h1>
       <p className="text-amber-800 text-center max-w-md mb-8">
-        Expect your first Pop News tomorrow at {time} ({tz}). One message per day, calm and concise.
+        Expect your first Pop News {day} at {time} ({tz}). One message per day, calm and concise.
       </p>
       <Link
         href="/"
