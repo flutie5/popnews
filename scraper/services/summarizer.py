@@ -20,28 +20,28 @@ def _get_client() -> OpenAI:
 def summarize_story(title: str, summary: str | None = None, url: str = "") -> str:
     """
     Summarize a news story in one neutral, factual bullet under 20 words.
-    No political opinion, party affiliation, or ideological framing.
+    Falls back to raw headline if OpenAI is unavailable.
     """
-    content = f"Title: {title}\n"
-    if summary:
-        content += f"Excerpt: {summary[:800]}\n"
-    if url:
-        content += f"Source: {url}"
+    try:
+        content = f"Title: {title}\n"
+        if summary:
+            content += f"Excerpt: {summary[:800]}\n"
+        if url:
+            content += f"Source: {url}"
 
-    client = _get_client()
-    resp = client.chat.completions.create(
-        model="gpt-4o",
-        messages=[
-            {"role": "system", "content": SUMMARIZE_SYSTEM_PROMPT},
-            {"role": "user", "content": content},
-        ],
-        max_tokens=80,
-    )
+        client = _get_client()
+        resp = client.chat.completions.create(
+            model="gpt-4o",
+            messages=[
+                {"role": "system", "content": SUMMARIZE_SYSTEM_PROMPT},
+                {"role": "user", "content": content},
+            ],
+            max_tokens=80,
+        )
 
-    text = (resp.choices[0].message.content or "").strip()
-    if len(text) > 100:
-        text = text[:97] + "..."
-    bullet = text if text else title[:80]
-    if url:
-        bullet = f"{bullet} {url}"
-    return bullet
+        text = (resp.choices[0].message.content or "").strip()
+        if len(text) > 100:
+            text = text[:97] + "..."
+        return text if text else title[:80]
+    except Exception:
+        return title[:100].strip()
